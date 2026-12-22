@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Key rotation · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Key rotation</h1><p><a href="{{ url_for('admin_dashboard') }}">← All grade records</a></p></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+
+<div class="with-visual">
+<div class="card" style="max-width:720px; margin-bottom:16px">
+  <h3>What this does</h3>
+  <ol class="steps">
+    <li>Generates a new AES-256 key and protects it with the system's RSA key.</li>
+    <li>Re-encrypts every grade record <strong>and</strong> every stored MFA secret under the new key, in one database transaction.</li>
+    <li>Records one <code>KEY_ROTATE</code> entry in the audit log, then switches the system to the new key.</li>
+  </ol>
+  <p class="hint">Marks and grades are never shown to you: the result reports counts only. If anything fails, nothing changes and the current key stays in use.</p>
+  <div class="alert info" style="margin-top:12px">Run this only when nobody else is creating or editing grades.</div>
+
+  <form method="post" action="{{ url_for('admin_key_rotation') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="check">
+      <input type="checkbox" name="confirm" value="1" required>
+      I understand that all grade records and MFA secrets will be re-encrypted now.
+    </label>
+    <button class="btn primary block" type="submit">Rotate key now</button>
+  </form>
+</div>
+{{ visual.rotation_art() }}
+</div>
+
+<h3>Last 5 rotations</h3>
+<div class="table-wrap" style="max-width:720px">
+  <table>
+    <thead><tr><th>Date and time</th><th>Rotated by</th></tr></thead>
+    <tbody>
+      {% for r in rotations %}
+      <tr><td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ r.email }}</td></tr>
+      {% else %}
+      <tr><td colspan="2" class="muted">No rotations recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

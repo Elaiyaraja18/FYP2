@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Grade record #{{ grade.id }} · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Grade record #{{ grade.id }}</h1></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+<div class="with-visual narrow">
+<div class="card" style="max-width:620px">
+  <table>
+    <tr><th>Student ID</th><td>{{ grade.student_id }}</td></tr>
+    <tr><th>Course</th><td>{{ grade.course_code }} — {{ grade.course_name }}</td></tr>
+    <tr><th>Intake</th><td>{{ grade.intake }}</td></tr>
+    <tr><th>Credits</th><td>{{ grade.credits }}</td></tr>
+    {% if g.user.role == 'admin' %}
+    <tr><th>Mark</th><td class="masked">{{ grade.mark }}</td></tr>
+    <tr><th>Grade</th><td class="masked">{{ grade.grade }}</td></tr>
+    {% else %}
+    <tr><th>Mark</th><td>{{ '—' if grade.mark is none else grade.mark }}</td></tr>
+    <tr><th>Grade</th><td>{{ grade.grade }}</td></tr>
+    <tr><th>Grade point</th><td>{{ grade.grade_point or '—' }}</td></tr>
+    <tr><th>Result</th><td class="{{ 'pass' if grade.result == 'Pass' else 'fail' if grade.result == 'Fail' else 'muted' }}">{{ grade.result }}</td></tr>
+    {% endif %}
+  </table>
+  <div class="btn-row">
+    <a class="btn block" href="{{ url_for('home') }}">Back</a>
+    {% if g.user.role == 'lecturer' %}<a class="btn primary block" href="{{ url_for('edit_grade_record', grade_id=grade.id) }}">Edit</a>{% endif %}
+  </div>
+</div>
+{% if g.user.role == 'admin' %}{{ visual.locked_record() }}{% else %}{{ visual.result_ring(grade) }}{% endif %}
+</div>
+{% endblock %}

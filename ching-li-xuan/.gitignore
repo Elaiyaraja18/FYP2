@@ -1,0 +1,36 @@
+venv/
+__pycache__/
+*.pyc
+.env
+# Local-only data and secrets
+data/*.csv
+data/raw/
+keys/
+test_accounts.txt
+test_accounts.txt.new
+reports/
+
+# Local-only notes and tooling (kept on disk, not published)
+docs/ui_preview_approved.html
+docs/Dataset_Adaptation_Spec.md
+docs/Implementation_Workflow.md
+docs/FYP2_*.md
+
+# Test cache and detached report signatures
+.pytest_cache/
+*.sig
+
+# extra safety
+.env.*
+*.log
+*.sql.gz
+*.dump
+*.bak*
+*.pem
+data/
+test_accounts*.txt
+
+# design previews, notes and throwaway files (not part of the final system)
+docs/
+scripts/diagnose_counts.py
+scripts/verify_decrypt.py

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}All grade records · RBHE Secure Grading System{% endblock %}
+{% block page_head %}{% include "_banner.html" %}{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+{# Summary figures: only values this view already passes (pager, courses). #}
+<div class="summary">
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg></span><span class="l">Grade records</span><span class="v">{{ '{:,}'.format(pager.total) }}</span></div>
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="l">Courses</span><span class="v">{{ courses|length }}</span></div>
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pages"/></svg></span><span class="l">Page</span><span class="v">{{ pager.page }} of {{ pager.pages }}</span></div>
+</div>
+<section class="integrity strip">
+  <svg aria-hidden="true"><use href="#i-padlock"/></svg>
+  <div><h2>Tamper verification</h2><p>Read-only: nothing is changed.</p></div>
+  <form method="post" action="{{ url_for('admin_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">Run verification</button>
+  </form>
+</section>
+<div class="records-head has-art">
+  {{ visual.records_art("lock") }}
+  <div><h2>All grade records</h2><p>Marks and grades are masked — administrators cannot view grade values.</p></div>
+  <form method="get" action="{{ url_for('admin_dashboard') }}">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <div class="field">
+      <label for="filter-course">Course</label>
+      <select id="filter-course" name="course" onchange="this.form.submit()">
+        <option value="">All courses</option>
+        {% for c in courses %}
+        <option value="{{ c.course_code }}" {% if course == c.course_code %}selected{% endif %}>{{ c.course_code }} — {{ c.course_name }} ({{ c.intake }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Record #</th><th>Student ID</th><th>Course</th><th>Course name</th><th>Intake</th><th class="num">Mark</th><th>Grade</th></tr></thead>
+    <tbody>
+      {% for r in grades %}
+      <tr>
+        <td><a href="{{ url_for('view_grade', grade_id=r.id) }}">{{ r.id }}</a></td>
+        <td>{{ r.student_id }}</td><td>{{ r.course_code }}</td><td>{{ r.course_name }}</td><td>{{ r.intake }}</td>
+        <td class="num masked">{{ r.mark }}</td><td class="masked">{{ r.grade }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "_pager.html" %}
+</div>
+{% endblock %}

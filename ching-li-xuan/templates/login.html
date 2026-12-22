@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in · RBHE Secure Grading System{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+{% import "_visuals.html" as visual %}
+<div class="auth-wrap">
+  {{ visual.signin_art() }}
+  <div class="card auth-card">
+    <svg class="crest" aria-hidden="true"><use href="#i-crest"/></svg>
+    <h2>RBHE Secure Grading System</h2>
+    <p class="muted">Sign in with your university account.</p>
+    {% include "_flashes.html" %}
+    <form method="post" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{ email or '' }}" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary block" type="submit">Sign in</button>
+    </form>
+    <p class="hint">No sign-up — accounts are created by an administrator.</p>
+  </div>
+</div>
+{% endblock %}

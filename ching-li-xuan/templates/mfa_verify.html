@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Verify · RBHE Secure Grading System{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block body %}
+{% import "_visuals.html" as visual %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <svg class="crest" aria-hidden="true"><use href="#i-crest"/></svg>
+    {{ visual.signin_progress() }}
+    <h2>Enter your code</h2>
+    <p class="muted">Signed in as <strong>{{ email }}</strong>. Open your authenticator app.</p>
+    {% include "_flashes.html" %}
+    <form method="post" action="{{ url_for('mfa_verify') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="code">6-digit code</label>
+      <input id="code" name="code" class="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+             autocomplete="one-time-code" placeholder="000000" required autofocus>
+      <button class="btn primary block" type="submit">Verify</button>
+    </form>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn block" type="submit">Cancel and sign out</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

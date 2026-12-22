@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New grade record' if mode == 'create' else 'Edit grade record' }} · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>{{ 'New grade record' if mode == 'create' else 'Edit grade record' }}</h1></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+<form method="post" id="grade-form" class="form-grid">
+  <div class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% if mode == 'create' %}
+    <label for="course_code">Course</label>
+    <select id="course_code" name="course_code" required>
+      {% for c in courses %}
+      <option value="{{ c.course_code }}" {% if form.course_code == c.course_code %}selected{% endif %}>{{ c.course_code }} — {{ c.course_name }} ({{ c.intake }})</option>
+      {% endfor %}
+    </select>
+    <p class="hint">Only your assigned courses are listed.</p>
+    <label for="student_id">Student ID</label>
+    <input id="student_id" name="student_id" value="{{ form.student_id }}" placeholder="yyyymm-nnnnnn" required>
+    {% else %}
+    <label>Student ID</label>
+    <input class="readonly" value="{{ grade.student_id }}" readonly>
+    <label>Course</label>
+    <input class="readonly" value="{{ grade.course_code }} — {{ grade.course_name }} ({{ grade.intake }})" readonly>
+    <div class="computed">
+      <div><span>Current mark</span><strong>{{ '—' if grade.mark is none else grade.mark }}</strong></div>
+      <div><span>Current grade</span><strong>{{ grade.grade }}</strong></div>
+    </div>
+    <p class="hint">CA and FA aren't stored, only the resulting mark and grade — re-enter both to change this record.</p>
+    {% endif %}
+
+    <label class="check"><input type="checkbox" id="withdrawn" name="withdrawn" value="1" {% if form.withdrawn %}checked{% endif %}> Withdrawn (W — no mark)</label>
+
+    <div id="score-fields">
+      <label for="ca">Continuous assessment, CA (0–100)</label>
+      <input id="ca" name="ca" type="number" min="0" max="100" step="any" value="{{ form.ca }}">
+      <label for="fa">Final assessment, FA (0–100)</label>
+      <input id="fa" name="fa" type="number" min="0" max="100" step="any" value="{{ form.fa }}">
+      <p class="hint">Leave FA blank if the student didn't sit it (grade F). CA below 50 means barred from final (grade F).</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn block" href="{{ url_for('lecturer_dashboard') }}">Cancel</a>
+      <button class="btn primary block" type="submit">{{ 'Save record' if mode == 'create' else 'Save changes' }}</button>
+    </div>
+  </div>
+
+  <aside class="card side">
+    <div class="computed" id="preview" aria-live="polite">
+      <div><span>Mark</span><strong id="p-mark">—</strong></div>
+      <div><span>Grade</span><strong id="p-grade">—</strong></div>
+      <div><span>Result</span><strong id="p-result">—</strong></div>
+    </div>
+    <p class="hint">Preview only — the server recomputes the mark and grade when you save.</p>
+    {{ visual.weights() }}
+    {# Static reference copy of the grade table in grading.py (approved: no highlighting, no new JS). #}
+    <h3 style="margin-top:18px">Grade scale</h3>
+    <div class="scale">
+      <span>90–100 A+</span><span>80–89 A</span><span>75–79 A-</span><span>70–74 B+</span>
+      <span>65–69 B</span><span>60–64 B-</span><span>55–59 C+</span><span>50–54 C</span>
+      <span>45–49 C-</span><span>40–44 D</span><span>0–39 F</span><span>W</span>
+    </div>
+  </aside>
+</form>
+<script>
+  // Mirrors grading.compute_grade for the on-screen preview only.
+  (function () {
+    var T = [[90,'A+'],[80,'A'],[75,'A-'],[70,'B+'],[65,'B'],[60,'B-'],[55,'C+'],[50,'C'],[45,'C-'],[40,'D'],[0,'F']];
+    var w = document.getElementById('withdrawn'), ca = document.getElementById('ca'), fa = document.getElementById('fa');
+    function r(x) { return Math.floor(x + 0.5 + 1e-9); }
+    function show(m, gr, res) {
+      document.getElementById('p-mark').textContent = m;
+      document.getElementById('p-grade').textContent = gr;
+      var el = document.getElementById('p-result'); el.textContent = res;
+      el.className = res === 'Pass' ? 'pass' : res === 'Fail' ? 'fail' : '';
+    }
+    function sync() {
+      document.getElementById('score-fields').style.display = w.checked ? 'none' : 'block';
+      ca.required = !w.checked;
+      if (w.checked) return show('—', 'W', 'Withdrawn');
+      if (ca.value === '') return show('—', '—', '—');
+      var c = r(parseFloat(ca.value));
+      if (c < 50 || fa.value === '') return show(r(0.6 * c), 'F', 'Fail');
+      var m = r(0.6 * c + 0.4 * parseFloat(fa.value)), g = 'F';
+      for (var i = 0; i < T.length; i++) if (m >= T[i][0]) { g = T[i][1]; break; }
+      show(m, g, g === 'F' ? 'Fail' : 'Pass');
+    }
+    [w, ca, fa].forEach(function (el) { el.addEventListener('input', sync); el.addEventListener('change', sync); });
+    sync();
+  })();
+</script>
+{% endblock %}

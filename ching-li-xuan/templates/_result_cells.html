@@ -1,0 +1,3 @@
+<td class="num">{% if r.mark is none %}<span class="muted">—</span>{% else %}{{ r.mark }}{% endif %}</td>
+<td>{{ r.grade }}</td>
+<td class="{{ 'pass' if r.result == 'Pass' else 'fail' if r.result in ('Fail', 'Integrity check failed') else 'muted' }}">{{ r.result }}</td>

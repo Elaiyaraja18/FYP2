@@ -1,0 +1,8 @@
+<div class="pager">
+  <span>{% if pager.total %}Showing {{ pager.first }}–{{ pager.last }} of {{ pager.total }}{% else %}No records{% endif %}</span>
+  <span>
+    {% if pager.page > 1 %}<a class="btn small" href="{{ url_for(request.endpoint, course=course, q=q or None, page=pager.page - 1) }}">‹ Prev</a>{% endif %}
+    <span class="muted">Page {{ pager.page }} of {{ pager.pages }}</span>
+    {% if pager.page < pager.pages %}<a class="btn small" href="{{ url_for(request.endpoint, course=course, q=q or None, page=pager.page + 1) }}">Next ›</a>{% endif %}
+  </span>
+</div>

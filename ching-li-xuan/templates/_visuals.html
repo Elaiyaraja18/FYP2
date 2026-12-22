@@ -1,0 +1,109 @@
+{# Page illustrations (inline SVG, decorative only: no text, no data, hidden from screen readers),
+   plus three small visuals that show useful values: marks(), weights() and signin_progress(). #}
+
+{% macro panel() %}<div class="art" aria-hidden="true"><svg viewBox="0 0 360 280">
+<circle cx="180" cy="140" r="122" fill="#dde7f5"/><circle cx="58" cy="62" r="9" fill="#e9d5a3"/><circle cx="316" cy="214" r="13" fill="#e9d5a3"/><circle cx="308" cy="52" r="6" fill="#a9c0e0"/><circle cx="40" cy="206" r="6" fill="#a9c0e0"/><ellipse cx="180" cy="252" rx="112" ry="9" fill="#c3d3ea"/>
+{{ caller() }}</svg></div>{% endmacro %}
+
+{# Verify integrity: record sheet under a magnifying glass #}
+{% macro verify_art() %}{% call panel() %}
+<rect x="104" y="42" width="136" height="180" rx="12" fill="#fff" stroke="#1a3762" stroke-width="4"/><rect x="124" y="64" width="62" height="11" rx="5" fill="#1a3762"/>
+<g fill="#c3d3ea"><rect x="146" y="94" width="74" height="8" rx="4"/><rect x="146" y="120" width="60" height="8" rx="4"/><rect x="146" y="146" width="70" height="8" rx="4"/><rect x="146" y="172" width="50" height="8" rx="4"/></g>
+<g fill="none" stroke="#166534" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m124 98 5 5 9-10M124 124l5 5 9-10M124 150l5 5 9-10M124 176l5 5 9-10"/></g>
+<path d="m254 206 34 36" stroke="#85560b" stroke-width="15" stroke-linecap="round"/><circle cx="224" cy="174" r="42" fill="#f4f8ff" stroke="#b08d3c" stroke-width="9"/><path d="M224 148l-20 8v15c0 13 8 22 20 27 12-5 20-14 20-27v-15z" fill="#1a3762"/><path d="m215 172 7 7 12-14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+{% endcall %}{% endmacro %}
+
+{# Key rotation: a key inside two turning arrows #}
+{% macro rotation_art() %}{% call panel() %}
+<g fill="none" stroke="#1a3762" stroke-width="13" stroke-linecap="round"><path d="M92 126a90 90 0 0 1 154-48"/><path d="M268 154a90 90 0 0 1-154 48"/></g>
+<path d="M256 48v42h-42z" fill="#1a3762"/><path d="M104 232v-42h42z" fill="#1a3762"/>
+<g transform="rotate(-38 180 140)"><circle cx="142" cy="140" r="29" fill="none" stroke="#b08d3c" stroke-width="15"/><path d="M171 140h72M226 140v20M208 140v15" fill="none" stroke="#b08d3c" stroke-width="14" stroke-linecap="round"/></g>
+{% endcall %}{% endmacro %}
+
+{# Audit report: signed document with a seal and a pen #}
+{% macro report_art() %}{% call panel() %}
+<rect x="122" y="36" width="138" height="184" rx="12" fill="#c3d3ea" transform="rotate(6 190 128)"/><path d="M104 40h96l40 40v136a10 10 0 0 1-10 10H104a10 10 0 0 1-10-10V50a10 10 0 0 1 10-10z" fill="#fff" stroke="#1a3762" stroke-width="4"/><path d="M200 40v40h40" fill="#dde7f5" stroke="#1a3762" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#1a3762"><rect x="116" y="124" width="15" height="30" rx="3"/><rect x="138" y="108" width="15" height="46" rx="3"/><rect x="160" y="92" width="15" height="62" rx="3"/></g><rect x="116" y="64" width="62" height="10" rx="5" fill="#1a3762"/><path d="M116 200c10-18 16-18 18-4s10 6 16-4 8 6 20 0" fill="none" stroke="#1a3762" stroke-width="4" stroke-linecap="round"/>
+<path d="m214 196-10 44 20-11 20 11-10-44z" fill="#85560b"/><circle cx="224" cy="180" r="31" fill="#d9c08a" stroke="#b08d3c" stroke-width="5"/><path d="m211 180 10 10 17-20" fill="none" stroke="#1a3762" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+{% endcall %}{% endmacro %}
+
+{# Add account: ID card with a plus sign #}
+{% macro account_art() %}{% call panel() %}
+<path d="M164 24h32v44h-32z" fill="#b08d3c"/><rect x="88" y="62" width="184" height="152" rx="16" fill="#fff" stroke="#1a3762" stroke-width="4"/><path d="M88 96V78a16 16 0 0 1 16-16h152a16 16 0 0 1 16 16v18z" fill="#1a3762"/><rect x="160" y="74" width="40" height="8" rx="4" fill="#fff"/>
+<circle cx="136" cy="136" r="17" fill="#e9c9a6"/><path d="M119 134c0-25 34-25 34 0-9-9-25-9-34 0z" fill="#3b2a1e"/><path d="M106 194c0-20 13-34 30-34s30 14 30 34z" fill="#b08d3c"/>
+<g fill="#c3d3ea"><rect x="184" y="124" width="66" height="9" rx="4"/><rect x="184" y="146" width="50" height="9" rx="4"/><rect x="184" y="168" width="58" height="9" rx="4"/></g>
+<circle cx="268" cy="210" r="27" fill="#166534" stroke="#fff" stroke-width="5"/><path d="M268 197v26M255 210h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+{% endcall %}{% endmacro %}
+
+{# Change password: padlock over a password field #}
+{% macro password_art() %}{% call panel() %}
+<path d="M142 118V88a38 38 0 0 1 76 0v30" fill="none" stroke="#1a3762" stroke-width="15"/><rect x="120" y="112" width="120" height="96" rx="16" fill="#d9c08a" stroke="#b08d3c" stroke-width="5"/><circle cx="180" cy="150" r="11" fill="#1a3762"/><path d="M180 154v24" stroke="#1a3762" stroke-width="9" stroke-linecap="round"/>
+<rect x="88" y="194" width="184" height="42" rx="12" fill="#fff" stroke="#1a3762" stroke-width="4"/><g fill="#1a3762"><circle cx="116" cy="215" r="6"/><circle cx="138" cy="215" r="6"/><circle cx="160" cy="215" r="6"/><circle cx="182" cy="215" r="6"/><circle cx="204" cy="215" r="6"/></g><path d="M224 205v20" stroke="#b08d3c" stroke-width="4"/>
+{% endcall %}{% endmacro %}
+
+{# Sign-in: laptop, shield, books and graduation cap on the dark background #}
+{% macro signin_art() %}<div class="auth-art" aria-hidden="true"><svg viewBox="0 0 440 380">
+<circle cx="220" cy="186" r="164" fill="#fff" opacity=".07"/><circle cx="220" cy="186" r="122" fill="#fff" opacity=".07"/>
+<rect x="88" y="104" width="264" height="174" rx="14" fill="#0b1f3f" stroke="#e8edf6" stroke-width="7"/><rect x="104" y="120" width="232" height="142" rx="5" fill="#f4f7fc"/><path d="M58 284h324l-18 24H76z" fill="#cfd9e8"/><rect x="190" y="284" width="60" height="8" rx="4" fill="#8fa3c0"/>
+<rect x="104" y="120" width="232" height="22" fill="#c3d3ea"/><g fill="#1a3762"><circle cx="117" cy="131" r="4"/><circle cx="131" cy="131" r="4"/><circle cx="145" cy="131" r="4"/></g>
+<g fill="#c3d3ea"><rect x="120" y="160" width="52" height="8" rx="4"/><rect x="120" y="180" width="40" height="8" rx="4"/><rect x="268" y="160" width="52" height="8" rx="4"/><rect x="280" y="180" width="40" height="8" rx="4"/><rect x="120" y="226" width="44" height="20" rx="4"/><rect x="276" y="226" width="44" height="20" rx="4"/></g>
+<path d="M220 148l-42 16v32c0 28 17 47 42 58 25-11 42-30 42-58v-32z" fill="#1a3762" stroke="#d9c08a" stroke-width="5"/><path d="M208 198v-9a12 12 0 0 1 24 0v9" fill="none" stroke="#d9c08a" stroke-width="5"/><rect x="202" y="197" width="36" height="28" rx="5" fill="#d9c08a"/>
+<path d="M220 34 128 70l92 36 92-36z" fill="#d9c08a"/><path d="M172 90v24c26 15 70 15 96 0V90l-48 18z" fill="#b08d3c"/><path d="M312 70v36" stroke="#d9c08a" stroke-width="4"/><path d="M306 104h12l4 22h-20z" fill="#d9c08a"/>
+<rect x="318" y="262" width="78" height="17" rx="3" fill="#b08d3c"/><rect x="326" y="244" width="66" height="18" rx="3" fill="#f3e3bb"/><rect x="322" y="227" width="70" height="17" rx="3" fill="#7f9cc6"/><rect x="314" y="279" width="86" height="8" fill="#e8edf6"/>
+</svg></div>{% endmacro %}
+
+{# Student home: the student's own marks, using only the rows the page already shows #}
+{% macro marks(grades) %}
+<section class="card marks">
+  <h2>My marks by course</h2>
+  <div class="bars">
+    {% for r in grades %}
+    <div><span>{{ r.course_code }}<small>{{ r.course_name }}</small></span><div class="track">{% if r.mark is not none %}<i class="{{ 'low' if r.result == 'Fail' }}" style="width:{{ r.mark }}%"></i>{% endif %}</div><b>{{ '—' if r.mark is none else r.mark }}</b><em>{{ r.grade }}</em></div>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}
+
+{# Grade form: weights from grading.py (60% CA + 40% FA) #}
+{% macro weights() %}
+<div class="weights" role="img" aria-label="Mark is 60 percent continuous assessment plus 40 percent final assessment">
+  <div class="bar"><span class="ca">CA 60%</span><span class="fa">FA 40%</span></div>
+</div>
+{% endmacro %}
+
+{% macro signin_progress() %}
+<ol class="progress" aria-label="Sign-in progress">
+  <li class="done"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Password</li>
+  <li class="now" aria-current="step"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Code</li>
+  <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Access</li>
+</ol>
+{% endmacro %}
+
+{# Grade records heading: open grade book. "lock" for Admin (values masked), "pen" for Lecturer (can edit). #}
+{% macro records_art(kind) %}
+<div class="records-art" aria-hidden="true"><svg viewBox="0 0 220 130">
+<rect x="6" y="14" width="208" height="104" rx="52" fill="#dde7f5"/><circle cx="24" cy="24" r="6" fill="#e9d5a3"/><circle cx="200" cy="106" r="5" fill="#a9c0e0"/>
+<path d="M36 32h148v80H36z" fill="#1a3762"/><path d="M110 34c-18-11-44-13-68-8v78c24-5 50-3 68 8z" fill="#fff" stroke="#1a3762" stroke-width="3" stroke-linejoin="round"/><path d="M110 34c18-11 44-13 68-8v78c-24-5-50-3-68 8z" fill="#f4f7fc" stroke="#1a3762" stroke-width="3" stroke-linejoin="round"/>
+{% for y in [42, 58, 74] %}<circle cx="55" cy="{{ y + 1 }}" r="5" fill="#b08d3c"/><path d="M66 {{ y }}c11-1 22 0 32 4" fill="none" stroke="#a9c0e0" stroke-width="5" stroke-linecap="round"/><path d="M122 {{ y + 4 }}c10-4 21-5 32-4" fill="none" stroke="#a9c0e0" stroke-width="5" stroke-linecap="round"/>{% endfor %}
+{% if kind == 'lock' %}<path d="M154 78v-10a13 13 0 0 1 26 0v10" fill="none" stroke="#1a3762" stroke-width="6"/><rect x="145" y="76" width="44" height="36" rx="7" fill="#d9c08a" stroke="#85560b" stroke-width="3"/><circle cx="167" cy="91" r="4.5" fill="#1a3762"/><path d="M167 92v9" stroke="#1a3762" stroke-width="4" stroke-linecap="round"/>
+{% else %}<g transform="rotate(40 168 74)"><rect x="160" y="28" width="17" height="66" fill="#d9c08a" stroke="#85560b" stroke-width="3"/><rect x="160" y="20" width="17" height="12" rx="3" fill="#b3454a"/><path d="M160 94h17l-8.5 18z" fill="#f3e3bb" stroke="#85560b" stroke-width="3" stroke-linejoin="round"/><path d="m166 106 2.5 6 2.5-6z" fill="#1a3762"/></g>{% endif %}
+</svg></div>
+{% endmacro %}
+
+{# Grade detail, Admin: closed record with a padlock. Takes no arguments, so no value can reach it. #}
+{% macro locked_record() %}{% call panel() %}
+<rect x="100" y="36" width="160" height="190" rx="14" fill="#fff" stroke="#1a3762" stroke-width="4"/><rect x="148" y="24" width="64" height="24" rx="8" fill="#b08d3c"/>
+<circle cx="132" cy="82" r="13" fill="#e9c9a6"/><path d="M110 116c0-15 10-22 22-22s22 7 22 22z" fill="#1a3762"/><g fill="#c3d3ea"><rect x="168" y="76" width="68" height="9" rx="4"/><rect x="168" y="98" width="50" height="9" rx="4"/><rect x="120" y="136" width="120" height="9" rx="4"/><rect x="120" y="158" width="120" height="9" rx="4"/></g>
+<path d="M156 166v-20a24 24 0 0 1 48 0v20" fill="none" stroke="#1a3762" stroke-width="11"/><rect x="138" y="162" width="84" height="66" rx="12" fill="#d9c08a" stroke="#85560b" stroke-width="4"/><circle cx="180" cy="188" r="8" fill="#1a3762"/><path d="M180 190v18" stroke="#1a3762" stroke-width="7" stroke-linecap="round"/>
+{% endcall %}{% endmacro %}
+
+{# Grade detail, Lecturer and Student: ring drawn from the mark and grade already in the table beside it. #}
+{% macro result_ring(grade) %}
+{% set tone = 'ok' if grade.result == 'Pass' else 'low' if grade.result in ('Fail', 'Integrity check failed') else 'none' %}
+<div class="ring {{ tone }}" aria-hidden="true"><svg viewBox="0 0 240 240">
+<circle class="disc" cx="120" cy="120" r="116"/><circle class="rail" cx="120" cy="120" r="92"/>
+{% if grade.mark is not none and grade.mark > 0 %}<circle class="fill" cx="120" cy="120" r="92" pathLength="100" stroke-dasharray="{{ grade.mark }} 100" transform="rotate(-90 120 120)"/>{% endif %}
+{% if grade.result == 'Integrity check failed' %}<path d="M120 72 72 156h96z" fill="none" stroke="#991b1b" stroke-width="9" stroke-linejoin="round"/><path d="M120 102v26M120 141v1" stroke="#991b1b" stroke-width="10" stroke-linecap="round"/>
+{% else %}<text class="g" x="120" y="{{ 134 if grade.mark is not none else 142 }}">{{ grade.grade }}</text>{% if grade.mark is not none %}<text class="m" x="120" y="166">{{ grade.mark }} / 100</text>{% endif %}{% endif %}
+</svg></div>
+{% endmacro %}

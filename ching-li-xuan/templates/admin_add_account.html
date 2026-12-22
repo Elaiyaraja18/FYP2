@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Add account · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Add new account</h1><p>The new user must change this initial password, and sets up MFA (Admin/Lecturer), the first time they sign in.</p></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+<div class="with-visual">
+<div class="card" style="max-width:620px">
+  <form method="post" action="{{ url_for('admin_add_account') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}" required>
+
+    <label for="role">Role</label>
+    <select id="role" name="role" required>
+      <option value="">Select a role…</option>
+      {% for r in ['admin', 'lecturer', 'student'] %}
+      <option value="{{ r }}" {% if form.role == r %}selected{% endif %}>{{ r|capitalize }}</option>
+      {% endfor %}
+    </select>
+
+    <div id="sid-field">
+      <label for="student_id">Student ID</label>
+      <input id="student_id" name="student_id" value="{{ form.student_id }}" placeholder="yyyymm-nnnnnn, e.g. 201310-001053">
+      <p class="hint">Links the login to this student's grade records. Required for Student.</p>
+    </div>
+
+    <label for="password">Initial password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+    <label for="password_confirm">Confirm password</label>
+    <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required>
+
+    <div class="btn-row">
+      <a class="btn block" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+      <button class="btn primary block" type="submit">Create account</button>
+    </div>
+  </form>
+</div>
+{{ visual.account_art() }}
+</div>
+<script>
+  // Show the Student ID field only for the Student role (the server enforces this too).
+  (function () {
+    var role = document.getElementById('role'), field = document.getElementById('sid-field');
+    function sync() { field.style.display = role.value === 'student' ? 'block' : 'none'; }
+    role.addEventListener('change', sync); sync();
+  })();
+</script>
+{% endblock %}

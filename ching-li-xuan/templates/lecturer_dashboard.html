@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Grade records · RBHE Secure Grading System{% endblock %}
+{% block page_head %}{% include "_banner.html" %}{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+{# Summary figures: only values this view already passes (courses, pager). #}
+<div class="summary">
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="l">Courses</span><span class="v">{{ courses|length }}</span></div>
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg></span><span class="l">Grade records</span><span class="v">{{ '{:,}'.format(pager.total) }}</span></div>
+  <div><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pages"/></svg></span><span class="l">Page</span><span class="v">{{ pager.page }} of {{ pager.pages }}</span></div>
+</div>
+<div class="records-head has-art">
+  {{ visual.records_art("pen") }}
+  <div>
+    <h2>Grade records</h2>
+    <p>Your assigned courses:
+      {% for c in courses %}{{ c.course_code }} ({{ c.intake }}){{ ", " if not loop.last }}{% else %}none{% endfor %}</p>
+  </div>
+  {% if courses %}<a class="btn primary btn-new" href="{{ url_for('create_grade_record', course=course) }}">+ New grade record</a>{% endif %}
+</div>
+{% with all_label = "All my courses" %}{% include "_filters.html" %}{% endwith %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Student ID</th><th>Course</th><th>Intake</th><th class="num">Mark</th><th>Grade</th><th>Result</th><th></th></tr></thead>
+    <tbody>
+      {% for r in grades %}
+      <tr>
+        <td>{{ r.student_id }}</td><td>{{ r.course_code }}</td><td>{{ r.intake }}</td>
+        {% include "_result_cells.html" %}
+        <td><a class="btn small" href="{{ url_for('edit_grade_record', grade_id=r.id) }}">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "_pager.html" %}
+</div>
+{% endblock %}

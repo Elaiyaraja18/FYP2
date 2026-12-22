@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Audit report · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Audit report</h1><p><a href="{{ url_for('admin_dashboard') }}">← All grade records</a></p></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+
+<div class="with-visual">
+<div class="card" style="max-width:720px; margin-bottom:24px">
+  <h3>What this does</h3>
+  <ol class="steps">
+    <li>Runs a full tamper verification now (the same checks as Verify integrity).</li>
+    <li>Writes the result to a PDF: counts, problems by reason, the record IDs of any problems, and the newest audit-log entry.</li>
+    <li>Signs the PDF with the system's RSA key and saves the signature as a separate .sig file.</li>
+  </ol>
+  <p class="hint">Marks and grades are never included: the report lists record IDs and reason codes only. If the signing key cannot be loaded or signing fails, no report is created.</p>
+  <p class="hint">Generating a report is not written to the audit log.</p>
+  <form method="post" action="{{ url_for('admin_report') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn primary block" type="submit">Generate signed report</button>
+  </form>
+</div>
+{{ visual.report_art() }}
+</div>
+
+{% if created %}
+<div style="max-width:720px; margin-bottom:32px">
+  {% if created.status == "PASS" %}
+    <div class="alert success">Report created: {{ created.pdf }} (verification result: PASS).</div>
+  {% elif created.status == "FAIL" %}
+    <div class="alert error">Report created: {{ created.pdf }} (verification result: FAIL, {{ '{:,}'.format(created.problem_count) }} problem{{ '' if created.problem_count == 1 else 's' }}).</div>
+  {% else %}
+    <div class="alert info">Report created: {{ created.pdf }} (verification result: COULD NOT COMPLETE).</div>
+  {% endif %}
+  <div class="card">
+    <h3>Download</h3>
+    <div class="btn-row">
+      <a class="btn" href="{{ url_for('admin_report_file', filename=created.pdf) }}">Download PDF</a>
+      <a class="btn" href="{{ url_for('admin_report_file', filename=created.sig) }}">Download signature (.sig)</a>
+    </div>
+    <p class="hint" style="margin-top:12px">Keep both files together. To check the report later, run:</p>
+    <p class="hint"><code>python scripts/verify_report.py {{ created.pdf }} {{ created.sig }}</code></p>
+    <p class="hint">It prints VALID, or INVALID if either file was changed.</p>
+  </div>
+</div>
+{% endif %}
+
+<h3>Recent reports</h3>
+<p class="hint" style="margin-bottom:8px">The 10 newest. Reports are kept as audit evidence; the system never deletes them.</p>
+<div class="table-wrap" style="max-width:720px">
+  <table>
+    <thead><tr><th>Generated</th><th>Report</th><th>Signature</th></tr></thead>
+    <tbody>
+      {% for r in reports %}
+      <tr><td>{{ r.generated }}</td>
+          <td><a href="{{ url_for('admin_report_file', filename=r.pdf) }}">PDF</a></td>
+          <td><a href="{{ url_for('admin_report_file', filename=r.sig) }}">.sig</a></td></tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">No reports generated yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

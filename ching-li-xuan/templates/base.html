@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RBHE Secure Grading System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}app{% endblock %}{% if g.user and g.user.role == 'admin' %} has-tabbar{% endif %}">
+  {% include "_icons.html" %}
+  {% if g.user %}
+  {# Navigation per role: (endpoint, label, icon, endpoints that mark this tab as the current page).
+     Links only; each route still checks the role on the server. #}
+  {% set nav = {
+       'admin': [('admin_dashboard', 'Grade records', 'table', ['admin_dashboard', 'view_grade']),
+                 ('admin_accounts', 'Accounts', 'users', ['admin_accounts', 'admin_add_account']),
+                 ('admin_key_rotation', 'Key rotation', 'key', ['admin_key_rotation']),
+                 ('admin_verify', 'Verify integrity', 'verify', ['admin_verify']),
+                 ('admin_report', 'Audit report', 'file', ['admin_report'])],
+       'lecturer': [('lecturer_dashboard', 'Grade records', 'table', ['lecturer_dashboard', 'create_grade_record', 'edit_grade_record', 'view_grade'])],
+       'student': [('student_dashboard', 'My grades', 'book', ['student_dashboard', 'view_grade'])],
+     }[g.user.role] %}
+  <div class="band">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('home') }}"><svg class="crest" aria-hidden="true"><use href="#i-crest"/></svg><span><strong>RBHE</strong> Secure Grading System</span></a>
+      {% if g.user.role == 'admin' %}
+      {# Same ?q= student ID search as before, moved from the filter bar. Keeps the chosen course. #}
+      <form class="top-search" role="search" method="get" action="{{ url_for('admin_dashboard') }}">
+        {% if course %}<input type="hidden" name="course" value="{{ course }}">{% endif %}
+        <label class="sr" for="filter-q">Search student ID</label>
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="filter-q" type="search" name="q" value="{{ q or '' }}" placeholder="Search student ID">
+      </form>
+      {% endif %}
+      <details class="acct">
+        <summary><span class="who">{{ g.user.email }}</span> <span class="badge {{ g.user.role }}">{{ g.user.role|capitalize }}</span><svg class="i" aria-hidden="true" style="width:16px;height:16px"><use href="#i-down"/></svg></summary>
+        <div class="menu">
+          <a href="{{ url_for('change_password') }}"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Change password</a>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+          </form>
+        </div>
+      </details>
+    </header>
+    <nav class="tabs" aria-label="Main">
+      {% for endpoint, label, icon, active_for in nav %}
+      <a href="{{ url_for(endpoint) }}"{% if request.endpoint in active_for %} class="active" aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="head-wrap">{% block page_head %}{% endblock %}</div>
+  {% endif %}
+
+  {% block body %}
+  <main class="content">
+    {% include "_flashes.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+
+  {% if g.user and nav|length > 1 %}
+  <nav class="tabbar" aria-label="Main (phone)">
+    {% for endpoint, label, icon, active_for in nav %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint in active_for %} class="active" aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+</body>
+</html>

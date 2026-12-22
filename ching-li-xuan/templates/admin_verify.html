@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Tamper verification · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Tamper verification</h1><p><a href="{{ url_for('admin_dashboard') }}">← All grade records</a></p></div>
+</div>
+{% endblock %}
+{% block content %}
+{% import "_visuals.html" as visual %}
+
+<div class="with-visual">
+<div class="card" style="max-width:720px; margin-bottom:24px">
+  <h3>What this checks</h3>
+  <ol class="steps">
+    <li>The audit log's hash chain: every entry is recomputed and must link to the one before it.</li>
+    <li>Every grade record decrypts and passes its integrity (GCM) check.</li>
+    <li>Every grade record matches its last logged create, edit or seed entry, and every logged record still exists.</li>
+  </ol>
+  <p class="hint">Read-only: nothing is changed, and the run is not written to the audit log. Marks and grades are never shown: problems are listed by record ID and reason code only.</p>
+  <p class="hint">Known limitation: a change to only the newest audit-log entry cannot be detected.</p>
+  <form method="post" action="{{ url_for('admin_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn primary block" type="submit">Run verification</button>
+  </form>
+</div>
+{{ visual.verify_art() }}
+</div>
+
+{% if result %}
+<div style="max-width:720px; margin-bottom:32px">
+  {% if result.status == "PASS" %}
+    <div class="alert success verdict">PASS: all checks passed.</div>
+  {% elif result.status == "FAIL" %}
+    <div class="alert error verdict">FAIL: {{ '{:,}'.format(result.problem_count) }} problem{{ '' if result.problem_count == 1 else 's' }} found. See the records below.</div>
+  {% else %}
+    <div class="alert info verdict">COULD NOT COMPLETE: this is not a pass.</div>
+    <p>{{ errors[result.error] }} ({{ result.error }})</p>
+  {% endif %}
+
+  <div class="table-wrap" style="margin-bottom:16px"><table><tbody>
+    <tr><th>Result</th>
+      {% if result.status == "PASS" %}<td class="pass">PASS</td>
+      {% elif result.status == "FAIL" %}<td class="fail">FAIL</td>
+      {% else %}<td class="fail">COULD NOT COMPLETE</td>{% endif %}</tr>
+    <tr><th>Log entries checked</th><td>{{ '{:,}'.format(result.entries_checked) }}</td></tr>
+    <tr><th>Grade records checked</th><td>{{ '{:,}'.format(result.grades_checked) }}</td></tr>
+    {% if result.status != "ERROR" %}
+    <tr><th>Problems found</th><td>{{ '{:,}'.format(result.problem_count) }}</td></tr>
+    <tr><th>First broken log entry</th>
+      {% if result.first_broken_entry_id %}<td class="fail">#{{ result.first_broken_entry_id }}</td>
+      {% else %}<td class="muted">None</td>{% endif %}</tr>
+    {% endif %}
+    <tr><th>Started / finished</th><td>{{ result.started_at }} / {{ result.finished_at }}</td></tr>
+  </tbody></table></div>
+
+  {% if result.status == "FAIL" %}
+  <h3>Problems by reason</h3>
+  <div class="table-wrap" style="margin-bottom:16px"><table>
+    <thead><tr><th>Reason code</th><th>Meaning</th><th class="num">Count</th></tr></thead>
+    <tbody>
+      {% for code, count in result.problems_by_reason.items() %}
+      <tr><td>{{ code }}</td><td style="white-space:normal">{{ reasons[code] }}</td><td class="num">{{ '{:,}'.format(count) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h3>Problem records</h3>
+  <p class="hint" style="margin-bottom:8px">
+    {% if result.problems_truncated %}Showing the first {{ result.problems|length }} of {{ '{:,}'.format(result.problem_count) }}.
+    {% else %}Showing all {{ result.problem_count }}.{% endif %}
+  </p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Type</th><th class="num">ID</th><th>Reason code</th></tr></thead>
+    <tbody>
+      {% for p in result.problems %}
+      <tr><td>{{ "Log entry" if p.kind == "entry" else "Grade record" }}</td><td class="num">{{ p.id }}</td><td class="fail">{{ p.reason }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

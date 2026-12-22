@@ -1,0 +1,16 @@
+<form class="filters" method="get" action="{{ url_for(request.endpoint) }}">
+  <div class="field">
+    <label for="filter-course">Course</label>
+    <select id="filter-course" name="course" onchange="this.form.submit()">
+      <option value="">{{ all_label }}</option>
+      {% for c in courses %}
+      <option value="{{ c.course_code }}" {% if course == c.course_code %}selected{% endif %}>{{ c.course_code }} — {{ c.course_name }} ({{ c.intake }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-q">Search student ID</label>
+    <input id="filter-q" type="search" name="q" value="{{ q }}" placeholder="Search student ID">
+  </div>
+  <button class="btn" type="submit">Filter</button>
+</form>

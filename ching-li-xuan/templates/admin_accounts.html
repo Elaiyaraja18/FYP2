@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Accounts · RBHE Secure Grading System{% endblock %}
+{% block page_head %}
+<div class="page-head">
+  <div><h1>Accounts</h1><p><a href="{{ url_for('admin_dashboard') }}">← All grade records</a></p></div>
+  <a class="btn primary" href="{{ url_for('admin_add_account') }}">+ Add new account</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Email</th><th>Role</th><th>Student ID</th><th>MFA</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for a in accounts %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td>{{ a.email }}</td>
+        <td><span class="badge {{ a.role }}">{{ a.role|capitalize }}</span></td>
+        <td>{{ a.student_id or '—' }}</td>
+        <td>{% if a.role == 'student' %}<span class="muted">n/a</span>{% elif a.mfa_enrolled %}Enrolled{% else %}<span class="muted">Pending first login</span>{% endif %}</td>
+        <td class="muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
